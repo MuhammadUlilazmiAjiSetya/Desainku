@@ -108,3 +108,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 26px}
   .convert label:last-child{grid-column:1/-1}
   .row-actions .btn{flex:1}
 }
+
+/* Sudah terpasang di layar utama: tombol Pasang tidak perlu tampil. */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  .install-btn { display: none !important; }
+}
