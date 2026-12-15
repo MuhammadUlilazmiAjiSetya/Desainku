@@ -44,6 +44,7 @@
       <button type="button" class="tab" data-tab="ukuran">📐 Ukuran</button>
       <button type="button" class="tab" data-tab="kompres">🗜️ Kompres</button>
       <button type="button" class="tab" data-tab="watermark">© Watermark</button>
+      <button type="button" class="tab" data-tab="hapusbg">✂️ Hapus BG AI</button>
     </nav>
 
     <section class="panel active" id="panel-foto">
@@ -145,6 +146,27 @@
           <input id="wmOpacity" type="range" min="15" max="100" value="70">
         </label>
         <button class="btn gradient" id="wmBtn" type="button">Unduh dengan watermark</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-hapusbg">
+      <h2>Hapus background dengan AI</h2>
+      <p class="hint">Pilih foto, AI-nya jalan langsung di HP/browser ini. Foto tidak di-upload ke mana-mana. Paling bagus buat foto orang. Pemakaian pertama mengunduh model AI sekitar 7 MB, setelah itu tersimpan dan lebih cepat.</p>
+      <label class="drop" for="bgInput">
+        <span class="drop-icon">✂️</span>
+        <strong>Pilih foto</strong>
+        <span>yang background-nya mau dihapus</span>
+      </label>
+      <input class="sr-only" id="bgInput" type="file" accept="image/*">
+      <img class="preview" id="bgPreview" alt="Pratinjau foto sebelum hapus background" hidden>
+      <div class="controls" id="bgControls" hidden>
+        <div class="progress-wrap" id="bgProgressWrap" hidden>
+          <div class="progress-bar"><div id="bgProgressFill"></div></div>
+        </div>
+        <p class="status" id="bgStatus"></p>
+        <button class="btn gradient" id="bgBtn" type="button">✂️ Hapus background</button>
+        <img class="preview checker" id="bgResult" alt="Hasil hapus background transparan" hidden>
+        <a class="btn gradient download-link" id="bgDownload" download="desainku-tanpa-background.png" hidden>⬇ Unduh PNG transparan</a>
       </div>
     </section>
 

@@ -415,3 +415,119 @@ updateConvert();
     if (mq.addEventListener) mq.addEventListener("change", apply);
   });
 })();
+
+
+/* ---------- Hapus background AI (MODNet di browser) ---------- */
+let bgFile = null;
+let bgSegmenterPromise = null;
+
+$("bgInput").addEventListener("change", () => {
+  const file = $("bgInput").files[0];
+  if (!file) return;
+  bgFile = file;
+  $("bgPreview").src = URL.createObjectURL(file);
+  $("bgPreview").hidden = false;
+  $("bgControls").hidden = false;
+  $("bgResult").hidden = true;
+  $("bgDownload").hidden = true;
+  $("bgStatus").textContent = "Foto siap. Tap Hapus background buat mulai.";
+});
+
+async function loadBgSegmenter() {
+  if (!bgSegmenterPromise) {
+    bgSegmenterPromise = (async () => {
+      const { pipeline, env } = await import(
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.min.js"
+      );
+      env.allowLocalModels = false;
+      return pipeline("background-removal", "Xenova/modnet", {
+        dtype: "q8",
+        progress_callback: (progress) => {
+          if (progress && progress.status === "progress" && progress.total) {
+            const pct = Math.round((progress.loaded / progress.total) * 100);
+            $("bgProgressWrap").hidden = false;
+            $("bgProgressFill").style.width = `${pct}%`;
+            $("bgStatus").textContent = `Mengunduh model AI… ${pct}% (sekali saja, setelah itu tersimpan)`;
+          }
+        }
+      });
+    })();
+  }
+  return bgSegmenterPromise;
+}
+
+$("bgBtn").addEventListener("click", async () => {
+  if (!bgFile) return;
+  const btn = $("bgBtn");
+  btn.disabled = true;
+  btn.textContent = "Memproses…";
+  $("bgResult").hidden = true;
+  $("bgDownload").hidden = true;
+  const started = performance.now();
+  try {
+    $("bgStatus").textContent = "Menyiapkan AI…";
+    const segmenter = await loadBgSegmenter();
+    $("bgProgressWrap").hidden = true;
+    $("bgStatus").textContent = "AI sedang menghapus background…";
+    const imageUrl = URL.createObjectURL(bgFile);
+    const output = await segmenter(imageUrl);
+    URL.revokeObjectURL(imageUrl);
+    const resultImage = Array.isArray(output) ? output[0] : output;
+
+    let blob;
+    if (resultImage.channels === 4) {
+      blob = await resultImage.toBlob("image/png");
+    } else {
+      // Keluaran berupa masker: gabungkan dengan foto asli sebagai transparansi.
+      const original = await createImageBitmap(bgFile);
+      const canvas = document.createElement("canvas");
+      canvas.width = original.width;
+      canvas.height = original.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(original, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const maskCanvas = document.createElement("canvas");
+      maskCanvas.width = resultImage.width;
+      maskCanvas.height = resultImage.height;
+      const maskCtx = maskCanvas.getContext("2d");
+      const maskData = maskCtx.createImageData(resultImage.width, resultImage.height);
+      for (let i = 0; i < resultImage.width * resultImage.height; i++) {
+        const value = resultImage.data[i * resultImage.channels];
+        maskData.data[i * 4] = value;
+        maskData.data[i * 4 + 1] = value;
+        maskData.data[i * 4 + 2] = value;
+        maskData.data[i * 4 + 3] = 255;
+      }
+      maskCtx.putImageData(maskData, 0, 0);
+      const scaledMask = document.createElement("canvas");
+      scaledMask.width = canvas.width;
+      scaledMask.height = canvas.height;
+      const scaledCtx = scaledMask.getContext("2d");
+      scaledCtx.drawImage(maskCanvas, 0, 0, canvas.width, canvas.height);
+      const maskPixels = scaledCtx.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < canvas.width * canvas.height; i++) {
+        pixels.data[i * 4 + 3] = maskPixels.data[i * 4];
+      }
+      ctx.putImageData(pixels, 0, 0);
+      blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    }
+
+    const resultUrl = URL.createObjectURL(blob);
+    $("bgResult").src = resultUrl;
+    $("bgResult").hidden = false;
+    const download = $("bgDownload");
+    download.href = resultUrl;
+    download.hidden = false;
+    const seconds = ((performance.now() - started) / 1000).toFixed(1);
+    $("bgStatus").textContent = `Berhasil dalam ${seconds} detik. Hasilnya PNG transparan, siap ditempel di Canva.`;
+    toast("Background berhasil dihapus ✂️");
+  } catch (error) {
+    console.error(error);
+    $("bgStatus").textContent =
+      "Gagal memproses. Cek koneksi internet buat unduhan model pertama, lalu coba foto lain atau foto yang lebih kecil.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✂️ Hapus background";
+    $("bgProgressWrap").hidden = true;
+  }
+});
