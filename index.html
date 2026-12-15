@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12121c">
+  <meta name="description" content="Kotak alat desain: palet warna dari foto, generator palet, ukuran siap pakai, kompres gambar, dan watermark.">
+  <title>DesainKu — Kotak Alat Desain</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="42" height="42">
+      <div>
+        <strong>DesainKu</strong>
+        <span>Kotak alat desain Muhammad</span>
+      </div>
+    </div>
+    <button class="install-btn" id="installBtn" type="button">Pasang di Layar Utama</button>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Studio kecil di HP-mu</p>
+      <h1>Ambil warna, atur ukuran, poles gambar.</h1>
+      <p>Semua alat jalan langsung di browser. Gambar yang kamu pilih tidak di-upload ke mana-mana.</p>
+      <div class="swatch-strip" aria-hidden="true">
+        <span style="background:#f43f5e"></span><span style="background:#f97316"></span>
+        <span style="background:#facc15"></span><span style="background:#22c55e"></span>
+        <span style="background:#06b6d4"></span><span style="background:#8b5cf6"></span>
+        <span style="background:#ec4899"></span>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Alat desain">
+      <button type="button" class="tab active" data-tab="foto">🎨 Palet Foto</button>
+      <button type="button" class="tab" data-tab="generator">🎲 Generator</button>
+      <button type="button" class="tab" data-tab="ukuran">📐 Ukuran</button>
+      <button type="button" class="tab" data-tab="kompres">🗜️ Kompres</button>
+      <button type="button" class="tab" data-tab="watermark">© Watermark</button>
+    </nav>
+
+    <section class="panel active" id="panel-foto">
+      <h2>Palet warna dari foto</h2>
+      <p class="hint">Pilih gambar atau poster referensi, warna dominannya diambil otomatis. Tap warna buat copy kode hex-nya.</p>
+      <label class="drop" for="photoInput">
+        <span class="drop-icon">🖼️</span>
+        <strong>Pilih gambar</strong>
+        <span>dari galeri HP / laptop</span>
+      </label>
+      <input class="sr-only" id="photoInput" type="file" accept="image/*">
+      <img class="preview" id="photoPreview" alt="Pratinjau gambar pilihan" hidden>
+      <div class="palette" id="photoPalette"></div>
+      <p class="status" id="photoStatus"></p>
+    </section>
+
+    <section class="panel" id="panel-generator">
+      <h2>Generator palet warna</h2>
+      <p class="hint">Pencet tombolnya sampai dapat kombinasi yang enak. Tap warna buat copy hex, atau simpan paletnya jadi favorit.</p>
+      <div class="palette big" id="genPalette"></div>
+      <div class="row-actions">
+        <button class="btn gradient" id="genBtn" type="button">🎲 Palet baru</button>
+        <button class="btn ghost" id="savePaletteBtn" type="button">♥ Simpan favorit</button>
+      </div>
+      <h3 class="subhead">Palet favoritmu</h3>
+      <div id="favPalettes"></div>
+    </section>
+
+    <section class="panel" id="panel-ukuran">
+      <h2>Ukuran siap pakai</h2>
+      <p class="hint">Tap ukuran buat copy angkanya, lalu tempel di Canva atau aplikasi editmu.</p>
+      <div class="size-grid" id="sizeGrid"></div>
+      <h3 class="subhead">Konversi cm ↔ pixel (buat cetak)</h3>
+      <div class="convert">
+        <label>Lebar (cm)<input id="cmW" type="number" min="0" step="0.1" value="21"></label>
+        <label>Tinggi (cm)<input id="cmH" type="number" min="0" step="0.1" value="29.7"></label>
+        <label>Resolusi
+          <select id="dpi">
+            <option value="72">72 DPI (layar)</option>
+            <option value="150">150 DPI (cetak standar)</option>
+            <option value="300" selected>300 DPI (cetak tajam)</option>
+          </select>
+        </label>
+      </div>
+      <button class="size-result" id="convertResult" type="button"></button>
+    </section>
+
+    <section class="panel" id="panel-kompres">
+      <h2>Kompres &amp; resize gambar</h2>
+      <p class="hint">Kecilkan ukuran file gambar buat upload, tanpa aplikasi tambahan.</p>
+      <label class="drop" for="compressInput">
+        <span class="drop-icon">🗜️</span>
+        <strong>Pilih gambar</strong>
+        <span>yang mau dikecilkan</span>
+      </label>
+      <input class="sr-only" id="compressInput" type="file" accept="image/*">
+      <img class="preview" id="compressPreview" alt="Pratinjau gambar yang akan dikompres" hidden>
+      <div class="controls" id="compressControls" hidden>
+        <label>Lebar maksimum
+          <select id="maxWidth">
+            <option value="1920">1920 px (Full HD)</option>
+            <option value="1280" selected>1280 px (standar web)</option>
+            <option value="1080">1080 px (sosmed)</option>
+            <option value="800">800 px (kecil)</option>
+          </select>
+        </label>
+        <label>Kualitas JPG <span id="qualityLabel">80%</span>
+          <input id="quality" type="range" min="30" max="95" value="80">
+        </label>
+        <p class="status" id="compressStatus"></p>
+        <button class="btn gradient" id="compressBtn" type="button">Kompres &amp; unduh</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-watermark">
+      <h2>Watermark hasil desain</h2>
+      <p class="hint">Tempel nama atau username kamu ke gambar sebelum dibagikan.</p>
+      <label class="drop" for="wmInput">
+        <span class="drop-icon">©</span>
+        <strong>Pilih gambar</strong>
+        <span>hasil desainmu</span>
+      </label>
+      <input class="sr-only" id="wmInput" type="file" accept="image/*">
+      <canvas class="preview-canvas" id="wmCanvas" hidden></canvas>
+      <div class="controls" id="wmControls" hidden>
+        <label>Teks watermark
+          <input id="wmText" type="text" value="@desain.muhammad" maxlength="60">
+        </label>
+        <label>Posisi
+          <select id="wmPos">
+            <option value="br" selected>Kanan bawah</option>
+            <option value="bl">Kiri bawah</option>
+            <option value="tr">Kanan atas</option>
+            <option value="tl">Kiri atas</option>
+            <option value="center">Tengah (besar, transparan)</option>
+          </select>
+        </label>
+        <label>Ketebalan tampil <span id="wmOpacityLabel">70%</span>
+          <input id="wmOpacity" type="range" min="15" max="100" value="70">
+        </label>
+        <button class="btn gradient" id="wmBtn" type="button">Unduh dengan watermark</button>
+      </div>
+    </section>
+
+    <section class="shortcut-note">
+      <h2>Pasang sebagai pintasan di HP</h2>
+      <p><strong>Android (Chrome):</strong> buka link website ini, tap tombol <strong>Pasang di Layar Utama</strong> di atas, atau menu ⋮ → <strong>Tambahkan ke Layar utama / Instal aplikasi</strong>.</p>
+      <p><strong>iPhone (Safari):</strong> tap tombol <strong>Bagikan</strong> → <strong>Tambahkan ke Layar Utama</strong>.</p>
+      <p>Palet favorit tersimpan di HP/browser ini. Gambar yang kamu olah tidak pernah meninggalkan perangkatmu.</p>
+    </section>
+  </main>
+
+  <footer>DesainKu • alat desain kecil untuk Muhammad</footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

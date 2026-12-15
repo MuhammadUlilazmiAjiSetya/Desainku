@@ -1,0 +1,14 @@
+{
+  "name": "DesainKu — Kotak Alat Desain",
+  "short_name": "DesainKu",
+  "description": "Palet warna dari foto, generator palet, ukuran siap pakai, kompres gambar, dan watermark.",
+  "lang": "id",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#12121c",
+  "theme_color": "#12121c",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
