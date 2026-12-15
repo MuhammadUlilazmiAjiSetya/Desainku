@@ -1,4 +1,4 @@
-const CACHE = "desainku-v2";
+const CACHE = "desainku-v3";
 const ASSETS = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icons/icon.svg"];
 
 self.addEventListener("install", (event) => {
